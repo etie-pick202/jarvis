@@ -411,6 +411,9 @@ const vitrine = () => ({
   },
 });
 /** Deux encaissements d'exemple pour la date demandée. */
+/** Encaissements annulés pendant la session : la relecture après envoi les retrouve annulés. */
+const ANNULES = new Set<string>();
+
 const encaissementsCanal = (date: string) =>
   ABONNES.slice(1, 3).map((a, i) => ({
     id: uuid(1501 + i),
@@ -430,7 +433,7 @@ const encaissementsCanal = (date: string) =>
     authorName: "Gérant démo",
     createdAt: `${date}T0${9 - i}:15:00.000Z`,
     reversalOf: null,
-    cancelled: false,
+    cancelled: ANNULES.has(uuid(1501 + i)),
   }));
 
 const CLE_COMMANDE = "jarvis.fake-commande";
@@ -788,6 +791,11 @@ export async function fakeApi(path: string, init?: RequestInit): Promise<Respons
   if (route === "/receipts" && ecriture)
     return json({ id: uuid(1201), contentType: "application/pdf", size: 1 }, 201);
   if (ecriture && route === "/orders") return commandePublique("/shop/orders", init);
+  const annulation = /^\/canal\/payments\/([^/]+)\/cancel$/u.exec(route);
+  if (ecriture && annulation?.[1]) {
+    ANNULES.add(annulation[1]);
+    return json({ ok: true }, 201);
+  }
   if (ecriture && route === "/catalogue/articles" && init?.method === "POST") {
     // Le faux serveur garde les articles créés : la relecture après envoi les retrouve avec leur vrai identifiant.
     const { initialQty = 0, ...corps } = JSON.parse(String(init.body ?? "{}")) as Record<string, unknown>;
