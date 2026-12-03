@@ -788,6 +788,12 @@ export async function fakeApi(path: string, init?: RequestInit): Promise<Respons
   if (route === "/receipts" && ecriture)
     return json({ id: uuid(1201), contentType: "application/pdf", size: 1 }, 201);
   if (ecriture && route === "/orders") return commandePublique("/shop/orders", init);
+  if (ecriture && route === "/catalogue/articles" && init?.method === "POST") {
+    // Le faux serveur garde les articles créés : la relecture après envoi les retrouve avec leur vrai identifiant.
+    const { initialQty = 0, ...corps } = JSON.parse(String(init.body ?? "{}")) as Record<string, unknown>;
+    ARTICLES.push({ id: uuid(800 + ARTICLES.length), active: true, ...corps, stockQty: initialQty } as never);
+    return json({ ok: true }, 201);
+  }
   if (ecriture && route.startsWith("/orders/")) return agirSurCommande(route, init);
   if (ecriture && route.startsWith("/auth/users")) return ecrireCompte(route, init);
   if (ecriture && route === "/documents/reports/email") {

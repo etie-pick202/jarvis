@@ -8,6 +8,7 @@
   overflow-x: auto;
   border: 1px solid var(--ligne);
   border-radius: var(--rayon-l);
+  background: var(--blanc);
 }
 .tableau table {
   width: 100%;
@@ -26,6 +27,9 @@
   color: var(--texte-doux);
   font-size: var(--taille-meta);
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 .tableau tbody th {
   font-weight: 600;
@@ -34,6 +38,14 @@
 .tableau tbody .tableau__total td {
   font-weight: 700;
   background: var(--tableau-entete);
+}
+.tableau tbody tr:hover td,
+.tableau tbody tr:hover th {
+  background: var(--marque-50);
+}
+.tableau tbody tr:last-child td,
+.tableau tbody tr:last-child th {
+  border-bottom: 0;
 }
 .cases {
   display: flex;
@@ -158,17 +170,20 @@
   background: var(--blanc);
   border: 1px solid var(--ligne);
   border-radius: var(--rayon-l);
-  padding: var(--espace-4);
+  box-shadow: var(--ombre-carte);
+  padding: 18px 20px;
 }
 .chiffres__carte dt {
   font-size: var(--taille-meta);
+  font-weight: 650;
   color: var(--texte-doux);
 }
 .chiffres__carte dd {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   font-family: var(--police-titre);
-  font-size: 22px;
+  font-size: 25px;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 .liste {
   list-style: none;
