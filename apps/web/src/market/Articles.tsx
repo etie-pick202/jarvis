@@ -156,7 +156,7 @@ function Fiche({
 export function Articles() {
   const { t } = useI18n();
   const { profilsActifs } = useSession();
-  const lecture = useCached("market-articles", api.articlesLibres, []);
+  const lecture = useCached("market-articles", api.articlesLibres, [], true);
   const { data, modifier } = lecture;
   const [recherche, setRecherche] = useState("");
   const [edition, setEdition] = useState<string | null>(null);

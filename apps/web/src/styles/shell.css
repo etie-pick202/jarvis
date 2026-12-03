@@ -1,18 +1,21 @@
-/* Coque de gestion : barre de volets à gauche et rubriques en haut (ordinateur) ; barre du bas (téléphone). */
+/* Coque de gestion, gabarit Kora : une barre du haut sombre portant les volets et leurs rubriques déroulantes (ordinateur) ; barre du bas et puces de rubriques (téléphone). */
 .coque {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
 }
 .coque__haut {
-  grid-column: 1 / -1;
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   align-items: center;
   gap: var(--espace-3);
   min-height: 56px;
   padding: 0 var(--espace-3);
-  background: var(--noir);
+  background: var(--barre-fond);
+  border-bottom: 1px solid var(--barre-ligne);
 }
 .coque__marque {
   display: flex;
@@ -52,7 +55,7 @@
   cursor: pointer;
 }
 .menu__bouton[aria-expanded="true"] {
-  background: #2a2a28;
+  background: var(--barre-actif);
 }
 .menu__panneau {
   position: absolute;
@@ -64,8 +67,8 @@
   gap: var(--espace-3);
   min-width: 220px;
   padding: var(--espace-3);
-  background: var(--noir);
-  border: 1px solid #3a3a36;
+  background: var(--barre-fond);
+  border: 1px solid var(--barre-ligne);
   border-radius: var(--rayon-m);
   box-shadow: var(--ombre-flottante);
 }
@@ -83,38 +86,40 @@
   flex-direction: column;
   gap: var(--espace-4);
 }
-.coque__titre {
-  display: none;
-  font-size: 20px;
-  margin-right: var(--espace-4);
-}
 .coque__rubriques {
   scroll-padding-inline: var(--espace-4);
   display: flex;
-  gap: var(--espace-5);
-  padding: 0 var(--espace-4);
+  gap: var(--espace-2);
+  padding: var(--espace-3) var(--espace-4);
   background: var(--blanc);
   border-bottom: 1px solid var(--ligne);
   overflow-x: auto;
   white-space: nowrap;
   scrollbar-width: none;
 }
+/* Puces de rubrique du kit : gélule à filet, la rubrique ouverte passe en noir. */
 .rubrique {
   display: flex;
   align-items: center;
+  gap: var(--espace-2);
   flex: none;
   min-height: var(--cible-min);
-  padding: 0 2px;
+  padding: 0 var(--espace-4);
   font-size: var(--taille-texte);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--texte-doux);
   text-decoration: none;
-  border-bottom: 3px solid transparent;
+  border: 1px solid var(--ligne);
+  border-radius: var(--rayon-pastille);
+  background: var(--blanc);
+}
+.rubrique svg {
+  display: none;
 }
 .rubrique.active {
-  font-weight: 700;
-  color: var(--texte);
-  border-bottom-color: var(--jaune);
+  color: var(--blanc);
+  background: var(--noir);
+  border-color: var(--noir);
 }
 
 .nav__lien {
@@ -124,9 +129,16 @@
   gap: var(--espace-3);
   min-height: var(--cible-min);
   padding: 10px var(--espace-3);
-  border-radius: var(--rayon-s);
+  border-radius: 10px;
   color: var(--nav-texte);
   text-decoration: none;
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+.nav__lien:hover {
+  background: rgb(255 255 255 / 6%);
+  color: var(--blanc);
 }
 .nav__lien.active {
   background: var(--jaune);
@@ -156,7 +168,8 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  background: var(--noir);
+  background: var(--barre-fond);
+  border-top: 1px solid var(--barre-ligne);
 }
 .coque__bas .nav__lien {
   flex-direction: column;
@@ -234,34 +247,153 @@
   font-weight: 600;
 }
 
+/* Ordinateur : les volets passent dans la barre du haut, les rubriques dans une liste déroulante. */
 @media (min-width: 900px) {
   .coque {
-    grid-template-columns: 248px 1fr;
     grid-template-rows: auto 1fr;
+  }
+  .coque__haut {
+    min-height: var(--barre-hauteur);
+    padding: 0 28px;
+    gap: var(--espace-4);
   }
   .coque__volets {
     display: flex;
-    flex-direction: column;
-    gap: var(--espace-1);
-    padding: var(--espace-4) var(--espace-3);
-    background: var(--noir);
-    grid-row: 2;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    margin-left: var(--espace-3);
   }
-  .coque__zone {
-    grid-row: 2;
+  .volet {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-radius: 10px;
+  }
+  .volet .nav__lien {
+    min-height: 40px;
+    padding: 0 var(--espace-2) 0 var(--espace-3);
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .volet__rub {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-3);
+    min-height: var(--cible-min);
+    padding: 0 var(--espace-3);
+    border-radius: var(--rayon-s);
+    color: var(--texte);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .volet__rub svg {
+    width: 18px;
+    height: 18px;
+    color: var(--texte-doux);
+  }
+  .volet__rub:hover {
+    background: var(--creme);
+  }
+  .volet__rub.active {
+    background: var(--marque-50);
+    font-weight: 700;
+  }
+  .volet__plus {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 0 10px 10px 0;
+    background: transparent;
+    color: var(--nav-texte);
+    cursor: pointer;
+  }
+  .volet__plus svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 150ms;
+  }
+  .volet__plus[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .volet__plus:hover,
+  .volet__plus[aria-expanded="true"] {
+    background: rgb(255 255 255 / 6%);
+    color: var(--blanc);
+  }
+  .volet--actif .nav__lien,
+  .volet--actif .volet__plus {
+    background: var(--jaune);
+    color: var(--noir);
+  }
+  .volet .nav__lien svg {
+    width: 20px;
+    height: 20px;
+  }
+  /* Sous 1360 px, seul le volet ouvert garde son nom écrit : les autres se lisent à leur icône. */
+  .volet:not(.volet--actif) .volet__nom {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .volet .nav__pastille {
+    margin-left: 0;
+  }
+  /* Pastille d'action posée sur l'icône des volets fermés pour ne pas élargir la barre. */
+  .volet:not(.volet--actif) .nav__pastille {
+    position: absolute;
+    top: 0;
+    left: 22px;
+    margin: 0;
+    padding: 0 5px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+  /* Liste déroulante du kit : carte claire, rubrique ouverte teintée d'or. */
+  .volet__menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    z-index: 40;
+    min-width: 230px;
+    margin: 0;
+    padding: var(--espace-2);
+    list-style: none;
+    background: var(--blanc);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-m);
+    box-shadow: var(--ombre-flottante);
+  }
+  .coque__rubriques {
+    display: none;
   }
   .coque__bas {
     display: none;
   }
-  .coque__titre {
-    display: block;
-  }
-  .coque__rubriques {
-    align-items: center;
-    padding: 0 28px;
-  }
   .coque__contenu {
-    padding: var(--espace-5) 28px;
+    width: 100%;
+    max-width: 1400px;
+    margin-inline: auto;
+    padding: 28px 32px 48px;
+  }
+}
+/* Sous 1280 px, la flèche des volets fermés se range : on l'atteint en ouvrant le volet. */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .volet:not(.volet--actif) .volet__plus {
+    display: none;
+  }
+  .volet:not(.volet--actif) .nav__lien {
+    border-radius: 10px;
+    padding: 0 var(--espace-3);
   }
 }
 

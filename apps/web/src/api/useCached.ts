@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { watchOutbox } from "../offline/outbox.js";
 import { classerProbleme, type Probleme } from "./problemes.js";
 
 /** À changer quand la forme d'un modèle de vue change : l'ancienne copie locale est alors ignorée. */
@@ -31,6 +32,8 @@ export function useCached<T>(
   cle: string,
   charger: (signal: AbortSignal) => Promise<T>,
   defaut: T,
+  /** Relire le serveur quand la file d'envoi se vide (écrans qui ajoutent des fiches ou un journal). */
+  relireApresEnvoi = false,
 ): Lecture<T> {
   const [data, setData] = useState<T>(() => lire(`${PREFIXE}${cle}`, defaut));
   const [charge, setCharge] = useState(() => localStorage.getItem(`${PREFIXE}${cle}`) !== null);
@@ -65,6 +68,20 @@ export function useCached<T>(
     window.addEventListener("online", recharger);
     return () => window.removeEventListener("online", recharger);
   }, [probleme, recharger]);
+
+  // Quand la file d'envoi se vide, ce que l'écran a ajouté d'avance est remplacé par la version du serveur
+  // (vrais identifiants, journal à jour) : sans cela, une fiche créée à l'instant se retrouve avec un identifiant inconnu.
+  const enAttente = useRef(false);
+  useEffect(() => {
+    if (!relireApresEnvoi) return;
+    return watchOutbox((ops) => {
+      if (ops.length > 0) enAttente.current = true;
+      else if (enAttente.current) {
+        enAttente.current = false;
+        recharger();
+      }
+    });
+  }, [recharger, relireApresEnvoi]);
 
   const modifier = useCallback(
     (f: (d: T) => T) =>

@@ -25,10 +25,18 @@
   gap: var(--espace-3);
   min-height: var(--cible-min);
   padding: var(--espace-2) var(--espace-3);
-  border: 1.5px solid var(--ligne-champ);
-  border-radius: var(--rayon-m);
+  border: 1px solid var(--ligne);
+  border-radius: var(--rayon-l);
   background: var(--blanc);
+  box-shadow: var(--ombre-carte);
   cursor: pointer;
+  transition:
+    transform 120ms,
+    border-color 120ms;
+}
+.vente__article:hover:not(.vente__article--rupture) {
+  transform: translateY(-2px);
+  border-color: var(--jaune);
 }
 .vente__article {
   flex-wrap: wrap;
@@ -151,6 +159,9 @@ a.btn {
 .vente__article .marque-gaz {
   flex: none;
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Comptoir : grandes cases au pouce ; total et action restent sous la main. */
@@ -162,22 +173,27 @@ a.btn {
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
-  min-height: 96px;
+  min-height: 112px;
   padding: var(--espace-3);
+}
+/* Le bouton radio occupe le coin bas droit : la pastille « Indisponible » lui laisse la place. */
+.vente__article > .pastille {
+  margin-right: 32px;
 }
 .vente__article span {
   flex: none;
   min-width: 0;
 }
 .vente__article input {
+  /* En bas à droite, face au prix : jamais sur la pastille de marque. */
   position: absolute;
-  top: var(--espace-3);
+  bottom: var(--espace-3);
   right: var(--espace-3);
 }
 .vente__article .vente__nom {
   flex-direction: column;
   align-items: flex-start;
-  padding-right: 28px;
+  max-width: 100%;
 }
 .vente__article strong {
   margin-top: auto;
@@ -216,4 +232,43 @@ a.btn {
 .livreur {
   width: 100%;
   max-width: 640px;
+}
+
+/* Bureau : grille d'articles à gauche, panier (client, échange, total, action) à droite, comme la caisse du kit. */
+@media (min-width: 1100px) {
+  .vente:has(.vente__articles) {
+    max-width: 1120px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    column-gap: var(--espace-5);
+    align-items: start;
+  }
+  .vente:has(.vente__articles) > h1,
+  .vente:has(.vente__articles) > .vente__etape {
+    grid-column: 1 / -1;
+  }
+  .vente:has(.vente__articles) > .vente__groupe {
+    grid-column: 1;
+    grid-row: 3 / span 4;
+  }
+  .vente:has(.vente__articles) > :not(h1, .vente__etape, .vente__groupe) {
+    grid-column: 2;
+    margin-bottom: var(--espace-3);
+  }
+  .vente:has(.vente__articles) .vente__articles {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: var(--espace-3);
+  }
+  .vente:has(.vente__articles) .action-fixe {
+    position: static;
+    margin: 0;
+    padding: var(--espace-4);
+    background: var(--creme);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-l);
+  }
+  .vente:has(.vente__articles) .action-fixe__total strong {
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
 }

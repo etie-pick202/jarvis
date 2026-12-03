@@ -204,7 +204,7 @@ function Journee({ jour, setJour }: Readonly<{ jour: string; setJour: (j: string
   const { t, lang } = useI18n();
   const { profilsActifs } = useSession();
   const charger = useCallback((s: AbortSignal) => api.encaissementsCanal(jour, s), [jour]);
-  const lecture = useCached(`canal-encaissements-${jour}`, charger, []);
+  const lecture = useCached(`canal-encaissements-${jour}`, charger, [], true);
   const abonnes = useCached("canal-abonnes", api.abonnesCanal, []);
   const formules = useCached("canal-formules", api.formulesCanal, []);
   const [annulation, setAnnulation] = useState<string | null>(null);

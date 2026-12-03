@@ -15,7 +15,7 @@ import { MarqueGaz } from "../visuels/MarqueGaz.js";
 export function Fournisseurs() {
   const garde = useGarde();
   const { t } = useI18n();
-  const lecture = useCached("fournisseurs", api.fournisseurs, []);
+  const lecture = useCached("fournisseurs", api.fournisseurs, [], true);
   const { data, modifier } = lecture;
   const [nom, setNom] = useState("");
   const [telephone, setTelephone] = useState("");
