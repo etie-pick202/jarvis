@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useSession } from "../auth/SessionProvider.js";
 import { useI18n } from "../i18n/index.js";
@@ -58,8 +58,21 @@ export function Shell() {
         <div className="coque__marque">
           <MarqueJarvis size={30} />
         </div>
-        <StatusLight />
+        {mode !== "livreur" && (
+          <nav className="coque__volets" aria-label={t("nav.volets")}>
+            {visibles.map((v) => (
+              <VoletMenu
+                key={v.id}
+                volet={v}
+                profils={profilsActifs}
+                actif={courant?.id === v.id}
+                badge={badgeDuVolet(v.id, badges)}
+              />
+            ))}
+          </nav>
+        )}
         <span className="coque__espace" />
+        <StatusLight />
         {peutLivrer && (
           <Button variant="contour" onClick={() => setMode(mode === "livreur" ? "gestion" : "livreur")}>
             {mode === "livreur" ? t("mode.gestion") : t("mode.livreur")}
@@ -79,18 +92,6 @@ export function Shell() {
         </main>
       ) : (
         <>
-          <nav className="coque__volets" aria-label={t("nav.volets")}>
-            {visibles.map((v) => (
-              <NavLink key={v.id} to={cheminVolet(v)} className={classeVolet(courant?.id === v.id)}>
-                <Icone id={v.id} />
-                <span className="nav__texte">
-                  <strong>{v.nom}</strong>
-                  <small>{t(v.label)}</small>
-                </span>
-                <Pastille n={badgeDuVolet(v.id, badges)} />
-              </NavLink>
-            ))}
-          </nav>
           <div className="coque__zone">
             {courant && <Rubriques volet={courant} profils={profilsActifs} />}
             <main id="contenu" className="coque__contenu">
@@ -118,6 +119,73 @@ export function Shell() {
   );
 }
 
+/** Un volet de la barre du haut : le lien conduit à sa première rubrique, la flèche déroule toutes les rubriques. */
+function VoletMenu({
+  volet,
+  profils,
+  actif,
+  badge,
+}: Readonly<{ volet: Volet; profils: readonly Profil[]; actif: boolean; badge: number }>) {
+  const { t } = useI18n();
+  const { pathname } = useLocation();
+  const [ouvertSur, setOuvertSur] = useState<string | null>(null);
+  const ouvert = ouvertSur === pathname;
+  const zone = useRef<HTMLDivElement>(null);
+  const bouton = useRef<HTMLButtonElement>(null);
+  const id = useId();
+
+  useEffect(() => {
+    if (!ouvert) return;
+    const clavier = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOuvertSur(null);
+      bouton.current?.focus();
+    };
+    const dehors = (e: PointerEvent) => {
+      if (!zone.current?.contains(e.target as Node)) setOuvertSur(null);
+    };
+    document.addEventListener("keydown", clavier);
+    document.addEventListener("pointerdown", dehors);
+    return () => {
+      document.removeEventListener("keydown", clavier);
+      document.removeEventListener("pointerdown", dehors);
+    };
+  }, [ouvert]);
+
+  return (
+    <div className={`volet${actif ? " volet--actif" : ""}`} ref={zone}>
+      <NavLink to={cheminVolet(volet)} title={t(volet.label)} className={classeVolet(actif)}>
+        <Icone id={volet.id} />
+        <span className="volet__nom">{volet.nom}</span>
+        <Pastille n={badge} />
+      </NavLink>
+      <button
+        ref={bouton}
+        type="button"
+        className="volet__plus"
+        aria-label={`${volet.nom} : ${t("nav.rubriques")}`}
+        aria-expanded={ouvert}
+        aria-controls={id}
+        onClick={() => setOuvertSur(ouvert ? null : pathname)}
+      >
+        <Icone id="chev" />
+      </button>
+      {ouvert && (
+        <ul className="volet__menu" id={id}>
+          {rubriquesPour(volet, profils).map((r: Rubrique) => (
+            <li key={r.id}>
+              <NavLink to={cheminVolet(volet, r)} className="volet__rub">
+                <IconeRubrique volet={volet.id} rubrique={r.id} />
+                {t(r.label)}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function Rubriques({ volet, profils }: { volet: Volet; profils: readonly Profil[] }) {
   const { t } = useI18n();
   const { pathname } = useLocation();
@@ -129,7 +197,6 @@ function Rubriques({ volet, profils }: { volet: Volet; profils: readonly Profil[
   }, [pathname]);
   return (
     <nav ref={barre} className="coque__rubriques" aria-label={`${volet.nom} : ${t("nav.rubriques")}`}>
-      <h2 className="coque__titre">{volet.nom}</h2>
       {rubriquesPour(volet, profils).map((r: Rubrique) => (
         <NavLink key={r.id} to={cheminVolet(volet, r)} className="rubrique">
           <IconeRubrique volet={volet.id} rubrique={r.id} />
