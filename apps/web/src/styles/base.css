@@ -56,8 +56,8 @@ a {
 
 .btn {
   min-height: var(--hauteur-bouton);
-  padding: 0 var(--espace-4);
-  border-radius: var(--rayon-s);
+  padding: 0 20px;
+  border-radius: var(--rayon-pastille);
   font-weight: 700;
   font-size: var(--taille-texte);
   display: inline-flex;
@@ -75,17 +75,26 @@ a {
     opacity 150ms;
 }
 .btn:hover:not(:disabled) {
-  filter: brightness(0.96);
+  background: var(--marque-600);
+  border-color: var(--marque-600);
 }
 .btn--noir {
   background: var(--noir);
   border-color: var(--noir);
   color: var(--jaune);
 }
+.btn--noir:hover:not(:disabled) {
+  background: #2a2a28;
+  border-color: #2a2a28;
+}
 .btn--contour {
   background: var(--blanc);
-  border-color: var(--ligne-champ);
+  border-color: var(--ligne);
   color: var(--noir);
+}
+.btn--contour:hover:not(:disabled) {
+  background: var(--marque-50);
+  border-color: var(--marque-100);
 }
 .btn--bloc {
   width: 100%;
@@ -99,10 +108,16 @@ a {
   background: var(--blanc);
   border: 1px solid var(--ligne);
   border-radius: var(--rayon-l);
+  box-shadow: var(--ombre-carte);
   padding: var(--espace-4);
   display: flex;
   flex-direction: column;
   gap: var(--espace-3);
+}
+@media (min-width: 900px) {
+  .carte {
+    padding: 20px;
+  }
 }
 .champ {
   display: flex;
@@ -111,8 +126,8 @@ a {
 }
 .champ__label {
   font-size: var(--taille-meta);
-  font-weight: 600;
-  color: var(--texte-2);
+  font-weight: 650;
+  color: var(--texte-doux);
 }
 .champ__saisie {
   min-height: var(--hauteur-champ);
@@ -128,8 +143,8 @@ a {
   align-items: center;
   gap: 5px;
   font-size: var(--taille-meta);
-  font-weight: 600;
-  padding: 4px 9px;
+  font-weight: 650;
+  padding: 3px 10px;
   border-radius: var(--rayon-pastille);
   white-space: nowrap;
   background: var(--puce-fond);
@@ -165,8 +180,8 @@ a {
   gap: 4px;
   background: var(--segment-fond);
   padding: 4px;
-  border-radius: var(--rayon-m);
-  border: 0;
+  border: 1px solid var(--ligne);
+  border-radius: var(--rayon-pastille);
   margin: 0;
 }
 .segments__option {
@@ -176,9 +191,9 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
+  border-radius: var(--rayon-pastille);
   font-size: var(--taille-meta);
-  font-weight: 600;
+  font-weight: 650;
   color: var(--texte-2);
   cursor: pointer;
   text-align: center;
@@ -268,6 +283,7 @@ a {
 
 h1 {
   font-size: 22px;
+  letter-spacing: -0.02em;
 }
 h2 {
   font-size: 18px;
