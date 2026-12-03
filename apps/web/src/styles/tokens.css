@@ -31,9 +31,11 @@
   --police: "Inter Variable", system-ui, sans-serif;
   --police-titre: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
 
-  --rayon-s: 8px;
-  --rayon-m: 12px;
-  --rayon-l: 12px;
+  /* Gabarit Kora : rayons généreux, boutons et pastilles en gélule, ombre douce sous les cartes. */
+  --rayon-s: 9px;
+  --rayon-m: 14px;
+  --rayon-l: 14px;
+  --rayon-modale: 18px;
   --rayon-pastille: 999px;
   --cible-min: 44px;
   --hauteur-champ: 48px;
@@ -48,6 +50,19 @@
   --taille-texte: 16px;
   --taille-meta: 14px;
   --ombre-flottante: 0 8px 24px rgb(0 0 0 / 18%);
+  --ombre-carte: 0 1px 2px rgb(17 17 17 / 5%), 0 6px 20px -10px rgb(17 17 17 / 18%);
+  --ombre-modale: 0 30px 60px -20px rgb(0 0 0 / 40%);
+
+  /* Variables du kit Kora ramenées sur la palette or et noir (voir docs/design-system/KORA.md). */
+  --marque: var(--jaune);
+  --marque-600: #e6ad00;
+  --marque-50: #fff6d1;
+  --marque-100: #ffe58a;
+  --marque-encre: #6b4d00; /* or lisible sur clair : 7:1 sur blanc */
+  --barre-fond: var(--noir);
+  --barre-ligne: #2a2a27;
+  --barre-actif: #2a2a28;
+  --barre-hauteur: 64px;
 }
 @media (min-width: 900px) {
   :root {
