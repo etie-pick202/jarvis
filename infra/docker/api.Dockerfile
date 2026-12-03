@@ -20,7 +20,9 @@ FROM node:26-alpine
 ENV NODE_ENV=production PORT=3000
 WORKDIR /app
 # L'API est un bundle autonome : npm, npx et corepack ne servent à rien à l'exécution (et portent des failles).
-RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
+# Les correctifs Alpine publiés après l'image de base (busybox, openssl…) sont appliqués à la construction.
+RUN apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
 COPY --from=build /repo/apps/api/dist ./dist
 COPY --from=build /repo/packages/db/migrations ./migrations
 USER node

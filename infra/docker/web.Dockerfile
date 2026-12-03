@@ -16,7 +16,9 @@ RUN pnpm --filter @jarvis/web build
 
 FROM caddy:2-alpine
 # Caddy tourne sans être root : il garde seulement le droit d'écouter sur les ports 80 et 443.
-RUN apk add --no-cache libcap \
+# Les correctifs Alpine publiés après l'image de base (busybox, openssl…) sont appliqués à la construction.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache libcap \
     && setcap cap_net_bind_service=+ep /usr/bin/caddy \
     && addgroup -S app && adduser -S -G app app \
     && mkdir -p /data /config && chown -R app:app /data /config
