@@ -1,35 +1,12 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { useLocation } from "react-router";
+import type { ReactNode } from "react";
 import { useI18n } from "../i18n/index.js";
 import { Icone } from "./icones.js";
+import { useDeroulant } from "./useDeroulant.js";
 
 /** Réglages rares (langue, déconnexion) rangés derrière un seul bouton : la barre tient sur une ligne. */
 export function Menu({ children }: Readonly<{ children: ReactNode }>) {
   const { t } = useI18n();
-  const { pathname } = useLocation();
-  const [ouvertSur, setOuvertSur] = useState<string | null>(null);
-  const ouvert = ouvertSur === pathname;
-  const zone = useRef<HTMLDivElement>(null);
-  const bouton = useRef<HTMLButtonElement>(null);
-  const id = useId();
-
-  useEffect(() => {
-    if (!ouvert) return;
-    const clavier = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOuvertSur(null);
-      bouton.current?.focus();
-    };
-    const dehors = (e: PointerEvent) => {
-      if (!zone.current?.contains(e.target as Node)) setOuvertSur(null);
-    };
-    document.addEventListener("keydown", clavier);
-    document.addEventListener("pointerdown", dehors);
-    return () => {
-      document.removeEventListener("keydown", clavier);
-      document.removeEventListener("pointerdown", dehors);
-    };
-  }, [ouvert]);
+  const { ouvert, id, zone, bouton, basculer } = useDeroulant();
 
   return (
     <div className="menu" ref={zone}>
@@ -40,7 +17,7 @@ export function Menu({ children }: Readonly<{ children: ReactNode }>) {
         aria-label={t("nav.menu")}
         aria-expanded={ouvert}
         aria-controls={id}
-        onClick={() => setOuvertSur(ouvert ? null : pathname)}
+        onClick={basculer}
       >
         <Icone id="menu" />
       </button>
