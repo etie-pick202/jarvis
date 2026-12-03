@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useId, useRef, useState } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useSession } from "../auth/SessionProvider.js";
 import { useI18n } from "../i18n/index.js";
@@ -21,6 +21,7 @@ import { Icone } from "./icones.js";
 import { LivreurMode } from "./LivreurMode.js";
 import { Menu } from "./Menu.js";
 import { badgeDuVolet, useBadges } from "./useBadges.js";
+import { useDeroulant } from "./useDeroulant.js";
 
 /** Volets de la barre du bas sur téléphone ; les autres se rangent sous « Plus ». */
 const BAS = ["vente", "gaz", "caisse"];
@@ -127,30 +128,7 @@ function VoletMenu({
   badge,
 }: Readonly<{ volet: Volet; profils: readonly Profil[]; actif: boolean; badge: number }>) {
   const { t } = useI18n();
-  const { pathname } = useLocation();
-  const [ouvertSur, setOuvertSur] = useState<string | null>(null);
-  const ouvert = ouvertSur === pathname;
-  const zone = useRef<HTMLDivElement>(null);
-  const bouton = useRef<HTMLButtonElement>(null);
-  const id = useId();
-
-  useEffect(() => {
-    if (!ouvert) return;
-    const clavier = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOuvertSur(null);
-      bouton.current?.focus();
-    };
-    const dehors = (e: PointerEvent) => {
-      if (!zone.current?.contains(e.target as Node)) setOuvertSur(null);
-    };
-    document.addEventListener("keydown", clavier);
-    document.addEventListener("pointerdown", dehors);
-    return () => {
-      document.removeEventListener("keydown", clavier);
-      document.removeEventListener("pointerdown", dehors);
-    };
-  }, [ouvert]);
+  const { ouvert, id, zone, bouton, basculer } = useDeroulant();
 
   return (
     <div className={`volet${actif ? " volet--actif" : ""}`} ref={zone}>
@@ -166,7 +144,7 @@ function VoletMenu({
         aria-label={`${volet.nom} : ${t("nav.rubriques")}`}
         aria-expanded={ouvert}
         aria-controls={id}
-        onClick={() => setOuvertSur(ouvert ? null : pathname)}
+        onClick={basculer}
       >
         <Icone id="chev" />
       </button>
