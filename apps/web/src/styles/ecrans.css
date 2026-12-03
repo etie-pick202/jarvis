@@ -174,9 +174,36 @@
   padding: 18px 20px;
 }
 .chiffres__carte dt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2);
   font-size: var(--taille-meta);
   font-weight: 650;
   color: var(--texte-doux);
+}
+/* Pastille d'icône des indicateurs : teinte claire, trait foncé. */
+.kpi-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--marque-50);
+  color: var(--marque-encre);
+}
+.kpi-ico--ok {
+  background: var(--ok-fond);
+  color: var(--ok-texte);
+}
+.kpi-ico--danger {
+  background: var(--danger-fond);
+  color: var(--danger-texte);
+}
+.kpi-ico--info {
+  background: var(--info-fond);
+  color: var(--info-texte);
 }
 .chiffres__carte dd {
   margin: 6px 0 0;
@@ -241,14 +268,6 @@
 }
 .chiffres__carte--phare {
   grid-column: 1 / -1;
-  background: var(--noir);
-  border-color: var(--noir);
-}
-.chiffres__carte--phare dt {
-  color: var(--nav-texte);
-}
-.chiffres__carte--phare dd {
-  color: var(--jaune);
 }
 .chiffres__carte--perte {
   border-color: var(--danger-texte);
@@ -257,7 +276,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .chiffres--autres .chiffres__carte {
-  padding: var(--espace-3);
+  padding: var(--espace-3) var(--espace-4);
 }
 .chiffres--autres dd {
   font-size: 18px;
@@ -276,7 +295,7 @@
 }
 @media (min-width: 900px) {
   .chiffres--cles {
-    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .chiffres--cles dd:not(.chiffres__note) {
     font-size: 28px;
@@ -452,4 +471,16 @@ a[href^="tel:"]:not(.btn) {
     align-items: start;
     max-width: 1280px;
   }
+}
+
+/* Listes du tableau de bord : lignes à filet, comme les listes du kit. */
+.bord .liste {
+  gap: 0;
+}
+.bord .liste > li {
+  padding: var(--espace-3) 0;
+  border-bottom: 1px solid var(--ligne);
+}
+.bord .liste > li:last-child {
+  border-bottom: 0;
 }
