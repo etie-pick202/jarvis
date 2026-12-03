@@ -129,7 +129,7 @@ function Fiche({
 export function Abonnes() {
   const { t } = useI18n();
   const { profilsActifs } = useSession();
-  const lecture = useCached("canal-abonnes", api.abonnesCanal, []);
+  const lecture = useCached("canal-abonnes", api.abonnesCanal, [], true);
   const { data: abonnes, modifier } = lecture;
   const formules = useCached("canal-formules", api.formulesCanal, []);
   const [recherche, setRecherche] = useState("");

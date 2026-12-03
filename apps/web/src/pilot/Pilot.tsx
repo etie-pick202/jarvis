@@ -8,6 +8,7 @@ import { Button } from "../ui/Button.js";
 import { Chip } from "../ui/Chip.js";
 import { Etat } from "../ui/Etat.js";
 import { Field } from "../ui/Field.js";
+import { IconeKpi, type IdIconeKpi } from "../ui/IconeKpi.js";
 import { usePagination, VoirPlus } from "../ui/listes.js";
 import { Table } from "../ui/Table.js";
 import { useGarde } from "../ui/useEnvoi.js";
@@ -39,15 +40,15 @@ export function TableauDeBord() {
   const neuf = lecture.charge && tab.nbVentes === 0 && tab.totalCaisses === 0 && tab.pleines === 0;
   const pourcent = tab.margePct === null ? "" : ` (${tab.margePct.toLocaleString(lang)} %)`;
   const aPerte = tab.marge < 0;
-  const autres: [string, string][] = [
-    [t("pilot.ventes"), String(tab.nbVentes)],
-    [t("pilot.especes"), formatFcfa(tab.especes)],
-    [t("pilot.stock"), `${tab.pleines} / ${tab.vides}`],
-    [t("pilot.stock.alertes"), String(tab.alertesStock)],
-    [t("pilot.notifications"), String(tab.notifications)],
+  const autres: [string, string, IdIconeKpi][] = [
+    [t("pilot.ventes"), String(tab.nbVentes), "ticket"],
+    [t("pilot.especes"), formatFcfa(tab.especes), "billets"],
+    [t("pilot.stock"), `${tab.pleines} / ${tab.vides}`, "boite"],
+    [t("pilot.stock.alertes"), String(tab.alertesStock), "alerte"],
+    [t("pilot.notifications"), String(tab.notifications), "cloche"],
     ...(tab.echeancesCanal === undefined
       ? []
-      : ([[t("pilot.canal"), String(tab.echeancesCanal)]] as [string, string][])),
+      : ([[t("pilot.canal"), String(tab.echeancesCanal), "ecran"]] as [string, string, IdIconeKpi][])),
   ];
   return (
     <div className="page page--large">
@@ -57,11 +58,17 @@ export function TableauDeBord() {
         <div className={neuf ? "bord__chiffres chiffres--neuf" : "bord__chiffres"}>
           <dl className="chiffres chiffres--cles">
             <div className="chiffres__carte chiffres__carte--phare">
-              <dt>{t("pilot.ca")}</dt>
+              <dt>
+                <span>{t("pilot.ca")}</span>
+                <IconeKpi id="portefeuille" />
+              </dt>
               <dd>{formatFcfa(tab.caJour)}</dd>
             </div>
             <div className={`chiffres__carte${aPerte ? " chiffres__carte--perte" : ""}`}>
-              <dt>{t("pilot.marge")}</dt>
+              <dt>
+                <span>{t("pilot.marge")}</span>
+                <IconeKpi id="courbe" ton={aPerte ? "danger" : "ok"} />
+              </dt>
               <dd>{`${formatFcfa(tab.marge)}${pourcent}`}</dd>
               {aPerte && (
                 <dd className="chiffres__note">
@@ -70,14 +77,20 @@ export function TableauDeBord() {
               )}
             </div>
             <div className="chiffres__carte">
-              <dt>{t("pilot.caisses")}</dt>
+              <dt>
+                <span>{t("pilot.caisses")}</span>
+                <IconeKpi id="billets" ton="info" />
+              </dt>
               <dd>{formatFcfa(tab.totalCaisses)}</dd>
             </div>
           </dl>
           <dl className="chiffres chiffres--autres">
-            {autres.map(([libelle, valeur]) => (
+            {autres.map(([libelle, valeur, icone]) => (
               <div key={libelle} className="chiffres__carte">
-                <dt>{libelle}</dt>
+                <dt>
+                  <span>{libelle}</span>
+                  <IconeKpi id={icone} ton={icone === "alerte" ? "danger" : "or"} />
+                </dt>
                 <dd>{valeur}</dd>
               </div>
             ))}
