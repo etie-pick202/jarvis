@@ -16,7 +16,7 @@
     "@jarvis/db": "workspace:*",
     "@jarvis/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",
-    "hono": "^4.6.0",
+    "hono": "^4.13.26",
     "nodemailer": "^10.6.1",
     "zod": "^4.6.6"
   },
